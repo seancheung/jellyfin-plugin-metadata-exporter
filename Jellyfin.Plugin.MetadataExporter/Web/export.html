@@ -1,0 +1,29 @@
+<div id="metadataExporterPage" data-role="page" class="page type-interior pluginConfigurationPage" data-require="emby-input,emby-select,emby-checkbox,emby-button">
+  <div data-role="content">
+    <div class="content-primary">
+      <div class="sectionTitleContainer flex align-items-center">
+        <h2 class="sectionTitle" data-mde-title>Metadata Exporter</h2>
+      </div>
+      <form class="mde-root"></form>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var page = document.getElementById('metadataExporterPage');
+      var root = page.querySelector('.mde-root');
+      var chinese = /^zh(?:[-_]|$)/i.test(document.documentElement.lang);
+      root.textContent = chinese ? '正在加载导出工具…' : 'Loading exporter…';
+      function init() {
+        function render() { window.MetadataExporter.mount(root); }
+        page.addEventListener('viewshow', render);
+        render();
+      }
+      if (window.MetadataExporter) return init();
+      var script = document.createElement('script');
+      script.src = ApiClient.getUrl('MetadataExporter/client.js');
+      script.onload = init;
+      script.onerror = function () { root.textContent = chinese ? '加载导出工具失败' : 'Could not load the exporter.'; };
+      document.head.appendChild(script);
+    })();
+  </script>
+</div>

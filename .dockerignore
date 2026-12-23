@@ -1,0 +1,5 @@
+*
+!Jellyfin.Plugin.MetadataExporter/
+!Jellyfin.Plugin.MetadataExporter/**
+**/obj
+**/bin

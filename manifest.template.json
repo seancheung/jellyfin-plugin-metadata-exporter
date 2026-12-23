@@ -1,0 +1,11 @@
+[
+  {
+    "name": "Metadata Exporter",
+    "guid": "ecbe3a7e-3384-46fa-b0c4-4ed39fcfbb3a",
+    "overview": "Download NFO metadata and original artwork as ZIP files.",
+    "description": "Export movies, series, seasons and episodes from Jellyfin Web. Administrators can download individual items or export a selection from the plugin page. Media folders can remain read-only.",
+    "owner": "seancheung",
+    "category": "General",
+    "versions": []
+  }
+]
