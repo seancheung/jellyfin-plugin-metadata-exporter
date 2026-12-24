@@ -24,12 +24,16 @@ var movie = new Movie
     Name = "测试 & Demo", Path = "/media/Demo.mkv",
     DateCreated = new DateTime(2026,1,2,3,4,5, DateTimeKind.Utc),
     PreferredMetadataLanguage = "zh",
-    ProviderIds = new(StringComparer.OrdinalIgnoreCase) { ["Imdb"]="tt0000001", ["Tmdb"]="123" }
+    ProviderIds = new(StringComparer.OrdinalIgnoreCase) { ["Imdb"]="tt0000001", ["Tmdb"]="123", ["TmdbCollection"]="4438" }
 };
+Check(NfoWriter.Create(movie, "full", []).Element("set") == null, "no empty movie set");
+movie.TmdbCollectionName = "The Space Odyssey Series";
 var full = NfoWriter.Create(movie, "full", [new PersonInfo { Name = "Test", Role = "Actor" }]);
+Check(full.Element("collectionnumber")?.Value == "4438" && full.Element("set")?.Element("name")?.Value == movie.TmdbCollectionName, "movie collection number and set name");
 Check(full.Element("title")?.Value == movie.Name && full.Element("actor")?.Element("role")?.Value == "Actor", "full NFO");
 Check(full.Element("trailer") == null && full.Element("watched") == null, "no trailers or activity");
 var minimal = NfoWriter.Create(movie, "minimal", []);
+Check(minimal.Element("set") == null && minimal.Element("collectionnumber") == null, "minimal NFO omits collection");
 Check(minimal.Element("dateadded")?.Value == "2026-01-02 03:04:05" && minimal.Element("language")?.Value == "zh", "minimal NFO");
 Check(NfoWriter.Create(movie, "ids", []).Elements().Count() == 2, "IDs only");
 

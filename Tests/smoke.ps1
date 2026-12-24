@@ -7,7 +7,7 @@ $media = Join-Path $PWD '.test/media/movies'
 $film = Join-Path $media 'Test Film (2026)'
 New-Item -ItemType Directory -Force -Path $film | Out-Null
 $base = Join-Path $film 'Test Film (2026)'
-'<movie><title>测试 &amp; Demo</title><imdbid>tt0000001</imdbid><tmdbid>123</tmdbid><language>zh</language><plot>Demo plot</plot><dateadded>2026-01-02 03:04:05</dateadded></movie>' | Set-Content -LiteralPath "$base.nfo" -Encoding utf8
+'<movie><title>测试 &amp; Demo</title><imdbid>tt0000001</imdbid><tmdbid>123</tmdbid><collectionnumber>4438</collectionnumber><set><name>测试 &amp; Demo Series</name></set><language>zh</language><plot>Demo plot</plot><dateadded>2026-01-02 03:04:05</dateadded></movie>' | Set-Content -LiteralPath "$base.nfo" -Encoding utf8
 docker run --rm --mount "type=bind,source=$media,target=/fixtures" --entrypoint /usr/lib/jellyfin-ffmpeg/ffmpeg jellyfin/jellyfin:12.4 -v error -y -f lavfi -i 'color=c=blue:s=320x180:r=1' -t 180 -c:v mpeg4 '/fixtures/Test Film (2026)/Test Film (2026).mkv' -frames:v 1 '/fixtures/Test Film (2026)/poster.jpg'
 if ($LASTEXITCODE) { throw 'ffmpeg failed' }
 $series = Join-Path $PWD '.test/media/shows/Test Series (2026)'
@@ -96,6 +96,7 @@ try {
                 try { [xml]$xml = $reader.ReadToEnd() } finally { $reader.Dispose() }
                 if ($xml.movie.tmdbid -ne '123' -or $xml.movie.imdbid -ne 'tt0000001') { throw 'ID mismatch' }
                 if (($mode -eq 'full') -ne ($xml.movie.title -eq '测试 & Demo')) { throw 'Title mismatch' }
+                if ($mode -eq 'full' -and ($xml.movie.collectionnumber -ne '4438' -or $xml.movie.set.name -ne '测试 & Demo Series')) { throw 'Movie collection mismatch' }
                 if (($mode -ne 'ids') -ne [bool]$xml.movie.dateadded) { throw 'Date mismatch' }
                 if ($xml.movie.trailer -or $xml.movie.watched) { throw 'Unexpected private metadata' }
             }

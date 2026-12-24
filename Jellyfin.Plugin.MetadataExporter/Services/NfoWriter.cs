@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using MediaBrowser.Controller.Entities;
+using MediaBrowser.Controller.Entities.Movies;
 using MediaBrowser.Controller.Entities.TV;
 
 namespace Jellyfin.Plugin.MetadataExporter.Services;
@@ -30,6 +31,9 @@ internal static class NfoWriter
             if (key == "tmdbcollection") Add("collectionnumber", id);
             else root.Add(new XElement("uniqueid", new XAttribute("type", key), id));
         }
+
+        if (mode == "full" && item is Movie movie && !string.IsNullOrWhiteSpace(movie.TmdbCollectionName))
+            root.Add(new XElement("set", new XElement("name", movie.TmdbCollectionName)));
 
         if (mode == "ids") return root;
         if (item.DateCreated != default)
